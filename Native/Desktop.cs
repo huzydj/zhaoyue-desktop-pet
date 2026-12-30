@@ -227,11 +227,11 @@ sealed partial class Desktop
         if (hotkeys != null) menu.Items.Add("全局快捷键…", null, (_, _) => ShowHotkeySettings());
         if (!companionDev && !studio && (backend.Mock || backend.IsLite))
             menu.Items.Add("轻量对话设置 (Lite)…", null, (_, _) => ShowLiteSettings());
+        if (!backend.Mock) InstallLocalVision(menu);
         if (backend.IsLite) InstallLite(menu);
         if (!companionDev && !backend.Mock && !backend.IsLite)
         {
             InstallGameAssistMenu(menu);
-            InstallLocalVision(menu);
             InstallAgentWatch(menu);
         }
         else if (studio || backend.IsLite) InstallAgentWatch(menu, false);

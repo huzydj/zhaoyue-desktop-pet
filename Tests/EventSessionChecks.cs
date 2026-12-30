@@ -180,6 +180,15 @@ internal static class EventSessionChecks
                 Shade(asked.GetProperty("imageBase64").GetBytesFromBase64()) < 200, "wrong history/current pair");
             Check(await session.Ask("现在呢？") && !server.Questions[^1].TryGetProperty("historyImageBase64", out _),
                 "history image attached without a past reference");
+            var fresh = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            session.Preview += (frame, _) => { if (frame != null) fresh.TrySetResult(); };
+            session.SetLocalVision(null);
+            await fresh.Task.WaitAsync(timeout.Token);
+            Check(await session.Ask("刚才赢了吗？"), "manual chat lost after disabling observation");
+            var manual = server.Questions[^1];
+            Check(manual.GetProperty("sourceEpoch").GetInt32() > asked.GetProperty("sourceEpoch").GetInt32() &&
+                manual.TryGetProperty("imageBase64", out _) && !manual.TryGetProperty("observations", out _) &&
+                !manual.TryGetProperty("historyImageBase64", out _), "changing observation settings reused live clues");
             session.SetPrivacyPaused(true);
             Check(await session.Ask("刚才赢了吗？") && !server.Questions[^1].TryGetProperty("historyImageBase64", out _) &&
                 !server.Questions[^1].TryGetProperty("observations", out _), "privacy pause leaked local data");

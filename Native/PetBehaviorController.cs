@@ -135,7 +135,7 @@ sealed partial class Desktop
             locked = e.Reason == Microsoft.Win32.SessionSwitchReason.SessionLock;
             SyncRhythm();
             SyncHotkeys();
-            if (locked) { CancelNotices(); CancelVoiceInput(); StopSpeaking(); }
+            if (locked) { visionDialog?.Cancel(); CancelNotices(); CancelVoiceInput(); StopSpeaking(); }
         });
     }
 }

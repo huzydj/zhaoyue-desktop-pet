@@ -19,6 +19,7 @@ internal sealed class ObservationJournal
     Candidate? important, ambient;
     TimeSpan? lastTrigger, nextAmbient;
     string? lastKind;
+    const string FocusTitle = "本次共享重点", SummaryTitle = "近30分钟摘要", RecentTitle = "近2分钟画面";
     static readonly TimeSpan Recent = TimeSpan.FromMinutes(2);
     static readonly TimeSpan Summary = TimeSpan.FromMinutes(30);
     static readonly Regex Problem = new(
@@ -56,7 +57,7 @@ internal sealed class ObservationJournal
         lastTrigger = nextAmbient = null;
     }
 
-    internal void Record(TimeSpan now, LocalObservation observation, byte[] jpeg, BitmapSource frame, string? eventKind, int version = 0)
+    internal void Record(TimeSpan now, LocalObservation observation, byte[] jpeg, BitmapSource frame, string? eventKind, int version = 0, bool textOnly = false)
     {
         if (observation.Restricted) { ClearImages(); return; }
         Trim(now);
@@ -80,7 +81,7 @@ internal sealed class ObservationJournal
         if (recent.Count != 0 && recent[^1].Text == text)
         {
             // An unchanged interpretation may still correspond to a newer safe picture.
-            if (ambient != null) ambient = new(now, "ambient", frame, version);
+            if (!textOnly && ambient != null) ambient = new(now, "ambient", frame, version);
             return;
         }
 
@@ -93,9 +94,10 @@ internal sealed class ObservationJournal
             {
                 highlights.Add(item);
                 if (highlights.Count > 64) highlights.RemoveAt(0);
-                important = new(now, kind, frame, version);
+                if (!textOnly) important = new(now, kind, frame, version);
             }
         }
+        if (textOnly) return;
         ambient = new(now, "ambient", frame, version);
         if (key || entering || photos.Count == 0 || now - photos[^1].Item.At >= TimeSpan.FromSeconds(12))
         {
@@ -165,6 +167,44 @@ internal sealed class ObservationJournal
 
     static string Line(Entry item) => $"[{item.At:hh\\:mm\\:ss}] {item.Text}";
 
+    // When Lite has a smaller context budget, keep the newest entries of
+    // each section rather than truncating the entire snapshot from the end.
+    internal static string Fit(string snapshot, int limit)
+    {
+        if (snapshot.Length <= limit) return snapshot;
+        var sections = new List<(string Title, List<string> Rows)>();
+        foreach (string line in snapshot.Split('\n'))
+        {
+            if (line is FocusTitle or SummaryTitle or RecentTitle) sections.Add((line, []));
+            else if (sections.Count > 0) sections[^1].Rows.Add(line);
+        }
+        static string Tail(string text, int count)
+        {
+            int start = Math.Max(0, text.Length - count);
+            if (start < text.Length && char.IsLowSurrogate(text[start])) start++;
+            return text[start..];
+        }
+        if (sections.Count == 0) return Tail(snapshot, limit);
+        var result = new List<string>();
+        int available = limit - sections.Sum(s => s.Title.Length + 2);
+        foreach (var (title, rows) in sections)
+        {
+            if (rows.Count == 0 || available < sections.Count) continue;
+            int budget = available / sections.Count;
+            var kept = new Stack<string>();
+            foreach (string row in rows.AsEnumerable().Reverse())
+            {
+                if (row.Length > budget) break;
+                kept.Push(row);
+                budget -= row.Length + 1;
+            }
+            result.Add(title);
+            if (kept.Count == 0) result.Add(Tail(rows[^1], budget));
+            else result.AddRange(kept);
+        }
+        return string.Join('\n', result);
+    }
+
     // Stable elapsed timestamps let the receiver replace this snapshot without prolonging old facts.
     static string Section(string title, IEnumerable<Entry> rows, int budget)
     {
@@ -188,9 +228,9 @@ internal sealed class ObservationJournal
         var minutes = recent.Where(e => e.At < start && !highlights.Contains(e))
             .GroupBy(e => (int)e.At.TotalMinutes / 2).Select(g => g.Last());
         var detail = recent.Where(e => e.At >= start && !highlights.Contains(e));
-        var result = Section("本次共享重点", focus, 470)
-            + Section("近30分钟摘要", minutes, 550)
-            + Section("近2分钟画面", detail, 900);
+        var result = Section(FocusTitle, focus, 470)
+            + Section(SummaryTitle, minutes, 550)
+            + Section(RecentTitle, detail, 900);
         return result.TrimEnd();
     }
 }

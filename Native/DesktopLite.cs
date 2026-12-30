@@ -9,7 +9,6 @@ namespace Zhaoyue;
 sealed partial class Desktop
 {
     const string LiteMemoryTitle = "本地记忆与共享待确认…";
-    const string LiteVisionTitle = "本地观察 · MiniCPM-V 1B…";
 
     void FirstSetup()
     {
@@ -23,21 +22,13 @@ sealed partial class Desktop
     void AddLiteActions(MenuItem more)
     {
         more.Items.Add(MenuAction(LiteMemoryTitle, ManageLiteMemory));
-        more.Items.Add(MenuAction(LiteVisionTitle, ConfigureLiteVision));
     }
 
     void ManageLiteMemory() => backend.Lite?.Memory.ShowManager();
 
-    void ConfigureLiteVision()
-    {
-        if (LiteVision.Configure(Backend.DirectoryPath) && companionPanel != null)
-            WireLocalVision(companionPanel.Session);
-    }
-
     void InstallLite(Forms.ContextMenuStrip menu)
     {
         menu.Items.Add(LiteMemoryTitle, null, (_, _) => ManageLiteMemory());
-        menu.Items.Add(LiteVisionTitle, null, (_, _) => ConfigureLiteVision());
         long since = Environment.TickCount64;
         var clock = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
         clock.Tick += (_, _) =>

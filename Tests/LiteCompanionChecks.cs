@@ -58,10 +58,17 @@ internal static class LiteCompanionChecks
             Check(capture.Calls == 3);
             await api.Stop(id,remember:true,observations:scene);
             Check(lite.Memory.ListEntries("share").Single().Body.Contains(scene));
+            // Both permissions enabled: an automatic cue must still be text-only.
+            lite.UpdateConfig(cfg with { ShareObservations = true, SendImages = true, Proactive = true }, null);
             using var second = new LiteChatHandler(temp.FullName,capture);
             var local = new CompanionApi(null,lite:second);
             var grant = (await local.Start(null,10,"chatty",default))!.Id!;
-            var auto = await local.Observe(grant,jpeg,"secret-title",default,observations:scene);
+            string snapshot = "本次共享重点\n[00:01] 抵达湖畔\n近30分钟摘要\n[05:00] 经过木桥\n近2分钟画面\n" +
+                string.Concat(Enumerable.Repeat("[14:00] " + new string('云', 50) + "\n", 27)) + "[15:00] 刚进山洞";
+            var brief = ObservationJournal.Fit(snapshot, 256);
+            Check(brief.Length <= 256 && brief.Contains("抵达湖畔") && brief.Contains("经过木桥") && brief.Contains("刚进山洞"));
+            var auto = await local.Observe(grant,jpeg,"secret-title",default,observations:snapshot);
+            Check(capture.Last.StartsWith("text ") && capture.Last.Contains("抵达湖畔") && capture.Last.Contains("刚进山洞"));
             Check(auto?.Note == "好呀" && !capture.Last.Contains("image_url") && !capture.Last.Contains("secret-title"));
             second.Presented(auto!.Note!);
             await local.Observe(grant,jpeg,null,default,observations:scene+"2");

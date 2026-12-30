@@ -42,7 +42,7 @@ internal static class LiteReplayChecks
             using var sharing = new LiteChatHandler(dir);
             var api = new CompanionApi(client, lite:sharing);
             var id = (await api.Start("陪我看游戏", 10, "chatty", ct))!.Id!;
-            var vision = new LocalVision(LiteVision.Factory(new(true, root))!);
+            var vision = new LocalVision(VisionSettings.Factory(new(true, root))!);
             var schedule = new ObservationSchedule();
             try
             {

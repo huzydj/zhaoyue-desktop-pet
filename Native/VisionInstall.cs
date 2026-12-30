@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Zhaoyue;
 
-internal static partial class LiteVision
+internal static partial class VisionSettings
 {
     const string ModelsUrl = "https://modelscope.cn/models/OpenBMB/MiniCPM-V-4.7-1B-gguf/resolve/master/";
     const string RuntimeUrl = "https://github.com/ggml-org/llama.cpp/releases/download/b13572/";

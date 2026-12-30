@@ -777,11 +777,12 @@ sealed partial class CompanionPanel : Window
         {
             "待共享" => "开始共享后自动加载。",
             "已关闭" => "本地观察已关闭，手动提问仍可带画面。",
+            "延迟记录" => "本地识别较慢，本次只记下文字。可在「更多 → 本地观察」降低识别长边。",
             "待前台" => "模型已加载。共享窗口回到前台后继续观察。",
             "等画面" => "模型已加载，正在等待可用画面。",
             "跳过私密画面" => "疑似私聊或个人信息，本帧不自动上传、不记入观察。手动提问仍会发图。",
             "隐私保护中" => "疑似登录、验证码、密钥或支付画面。仅在本地复查，安全后自动恢复。手动提问仍会发图。",
-            "本地观察不可用" => "仍可手动提问。可在「更多」中重新开启本地视觉辅助。",
+            "本地观察不可用" => "仍可手动提问。请结束共享后在「更多 → 本地观察」中测试加载组件。",
             _ => ""
         };
         return $"MiniCPM-V 1B · {state}" + (note.Length == 0 ? "" : "\n" + note);
@@ -827,8 +828,9 @@ sealed partial class CompanionPanel : Window
             }
             if (session.Active && session.CanShareNow) hotkeyHint.Text = mode+" · "+micHint+"\n"+talkHint;
             if (!session.Active) subheading.Text = mode;
-            visionStatus.ToolTip = mode;
-            AutomationProperties.SetHelpText(visionStatus, mode);
+            string hint = vision is "本地观察不可用" or "延迟记录" ? VisionHelp(vision) + "\n" + mode : mode;
+            visionStatus.ToolTip = hint;
+            AutomationProperties.SetHelpText(visionStatus, hint);
         }
         if (switching)
         {

@@ -15,7 +15,9 @@ lite-config.json
 lite-store.json
 lite-preview-data/
 lite-memory.sqlite3*
-lite-vision.json
+lite-vision.json*
+local-vision.json*
+native-local-vision.json*
 lite-components/
 native-settings.json
 native-position.json

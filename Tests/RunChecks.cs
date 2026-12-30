@@ -70,7 +70,7 @@ internal static class RunChecks
                 {
                     await LiteProof.Run();
                     LiteMemoryChecks.Run();
-                    await LiteVisionChecks.Run();
+                    await VisionSettingsChecks.Run();
                     await LiteSetupChecks.Run();
                     await LiteTalkChecks.Run();
                     await LiteCompanionChecks.Run();
@@ -227,9 +227,15 @@ internal static class RunChecks
                     Console.WriteLine("PASS game events, battle cadence and key frames");
                     if (eventsOnly) { result = 0; return; }
                 }
-                if (args is ["--vision-switch-live"])
+                if (args is ["--local-vision-model", var components])
                 {
-                    await VisionSwitchChecks.Run();
+                    await LocalVisionChecks.Live(components);
+                    result = 0;
+                    return;
+                }
+                if (args is ["--vision-switch-live", var switchRoot])
+                {
+                    await VisionSwitchChecks.Run(switchRoot);
                     result = 0;
                     return;
                 }

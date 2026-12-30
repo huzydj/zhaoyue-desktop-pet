@@ -83,7 +83,7 @@ sealed partial class Desktop
         share.Icon = Symbol("\uE737");
         popup.Items.Add(share);
         var more = new MenuItem { Header = "更多", Icon = Symbol("\uE712") };
-        if (!backend.Mock && !backend.IsLite) more.Items.Add(LocalVisionMenu());
+        if (!backend.Mock) more.Items.Add(MenuAction(VisionTitle, ConfigureLocalVision));
         if (backend.IsLite) AddLiteActions(more);
         if (backend.Mock || backend.IsLite) more.Items.Add(MenuAction("轻量对话设置 (Lite)…", ShowLiteSettings));
         if (AgentPetMenu() is { } agents) more.Items.Add(agents);

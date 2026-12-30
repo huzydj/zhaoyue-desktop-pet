@@ -35,6 +35,7 @@ sealed class CompanionSession(CompanionApi api, Dispatcher dispatcher,
         { Vision.PrivacyStatus: string state } => state,
         { Background: true } => "待前台",
         { LastFrameAt: var at } when at == TimeSpan.Zero => "等画面",
+        { Vision.TextOnly: true } => "延迟记录",
         { Vision.Observing: true } => "观察中",
         _ => "已加载"
     };
@@ -62,9 +63,10 @@ sealed class CompanionSession(CompanionApi api, Dispatcher dispatcher,
             StateChanged?.Invoke("idle", false);
             return;
         }
-        run.ObserveCancel?.Cancel();
-        run.Delivery.Invalidate();
-        ResetVision(run);
+        // The gateway keeps the latest snapshot until the source epoch changes.
+        // Discard in-flight pixels and live clues, preserving only the optional recap.
+        ClearFrames(run);
+        Preview?.Invoke(null, "本地观察设置已更新。");
         run.Vision = create == null ? null : new LocalVision(create);
         if (CanShareNow && run.Vision != null) RefreshTelemetry(run);
         PublishVision(run);
@@ -722,7 +724,7 @@ sealed class CompanionSession(CompanionApi api, Dispatcher dispatcher,
                 run.Frames.Prune(now);
                 if (run.Vision is { } vision)
                 {
-                    if (run.LastFrameAt == TimeSpan.Zero) vision.Interrupt();
+                    if (run.LastFrameAt == TimeSpan.Zero) vision.FrameLost();
                     else if (vision.Loaded && telemetry.SharedFg && telemetry.IdleSec < 600 &&
                         frame != null && CanShareNow && !run.Asking && !run.TalkPending && !Typing)
                     {

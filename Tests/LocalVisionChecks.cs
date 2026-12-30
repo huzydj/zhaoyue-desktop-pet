@@ -80,17 +80,10 @@ internal static class LocalVisionChecks
 
     internal static async Task Run()
     {
-        Check(LocalVisionWorker.Parse("""{"id":5,"event":"loss"}""", 5) == "loss", "valid result rejected");
-        Check(LocalVisionWorker.ParseObservation("""{"id":1,"event":"other","fact":"编译提示两个错误"}""", 1)
-            == new LocalObservation("other", "编译提示两个错误"), "caption was lost");
-        PrivacyProtocol();
+        await VisionSettingsChecks.Run();
         await PrivateFrames();
+        await LateResults();
         Journal();
-        foreach (var line in new[] { """{"id":4,"event":"loss"}""", """{"id":5,"event":"unknown"}""" })
-        {
-            try { LocalVisionWorker.Parse(line, 5); throw new Exception("accepted stale or invalid response"); }
-            catch (InvalidDataException) { }
-        }
 
         var frame = Frame(130, 1600);
         var history = new CompanionFrames();
@@ -145,32 +138,21 @@ internal static class LocalVisionChecks
         await Loading();
         await Lifecycle();
         await Grants();
-        if (Environment.GetEnvironmentVariable("ZHAOYUE_TEST_VISION_PIPE") == "1") await Pipe();
-        if (Environment.GetEnvironmentVariable("ZHAOYUE_TEST_VISION_LIVE") == "1") await Live();
     }
 
-    static void PrivacyProtocol()
+    static async Task LateResults()
     {
-        static LocalObservation Read(string fields) =>
-            LocalVisionWorker.ParseObservation("""{"id":3,"event":"win","fact":"private",""" + fields + "}", 3);
-
-        var block = new LocalObservation("other", "", true, "block");
-        Check(Read("\"sensitive\":true") == block, "legacy sensitive result was not blocked");
-        Check(Read("\"privacy\":\"safe\",\"sensitive\":true") == block, "safe label bypassed sensitive flag");
-        Check(Read("\"privacy\":\"safe\",\"sensitive\":false") == new LocalObservation("win", "private"),
-            "safe result lost event or caption");
-        foreach (string mode in new[] { "skip", "block" })
-        {
-            string field = $"\"privacy\":\"{mode}\"";
-            var expected = new LocalObservation("other", "", true, mode);
-            Check(Read(field) == expected && Read(field + ",\"sensitive\":true") == expected,
-                $"{mode} retained event or fact, or lost the privacy class");
-        }
-        foreach (string invalid in new[] { "\"unknown\"", "\"\"", "true", "42", "null", "{}", "[]" })
-        {
-            try { Read("\"privacy\":" + invalid); throw new Exception($"accepted invalid privacy {invalid}"); }
-            catch (InvalidDataException) { }
-        }
+        var worker = new Worker("win") { Fact = "抵达山顶" };
+        var vision = new LocalVision(() => worker, reactionWindow: TimeSpan.Zero);
+        var frame = Frame(130);
+        Check(await vision.Sample(At(0), 1, frame) == null && vision.TextOnly, "late local emote");
+        Check(vision.Context(At(12)).Contains("抵达山顶") && !vision.TakeTrigger(At(5), "normal") &&
+            vision.HistoryJpeg("刚才赢了吗", At(12)) == null, "lost slow note or retained slow frame");
+        worker.Sensitive = true;
+        worker.Fact = "PRIVATE";
+        await vision.Sample(At(20), 2, frame);
+        Check(vision.Sensitive && !vision.Context(At(30)).Contains("PRIVATE"), "slow private result leaked");
+        vision.Reset();
     }
 
     static async Task PrivateFrames()
@@ -369,13 +351,18 @@ internal static class LocalVisionChecks
             Check(session.LocalVisionStatus == "已加载" && first.Calls == 0, "manual question reported active inference");
             session.ClearTalkFrame();
             await Until(() => first.Calls == 1 && session.LocalVisionStatus == "观察中", "valid frame was not observed");
+            // Clear resets frame version to zero. Both scenes have version one.
+            source.Frame = Frame(0);
+            await Until(() => session.LocalVisionStatus == "等画面", "black frame not detected");
+            source.Frame = Frame(70);
+            await Until(() => first.Calls == 2, "static screen lost after black frame");
             foreground = false;
             source.Frame = Frame(218);
             reads = source.Reads;
             await Until(() => source.Reads >= reads + 2 && session.LocalVisionStatus == "待前台", "lost focus ignored");
-            Check(first.Calls == 1 && !first.Disposed && workers.Count == 3, "short focus loss restarted inference");
+            Check(first.Calls == 2 && !first.Disposed && workers.Count == 3, "short focus loss restarted inference");
             foreground = true;
-            await Until(() => first.Calls == 2, "return to foreground did not resume");
+            await Until(() => first.Calls == 3, "return to foreground did not resume");
             Check(first.Loads == 1 && api.MockObservations == 0, "focus switch reloaded model or uploaded a frame");
 
             idle = 600;
@@ -483,82 +470,14 @@ internal static class LocalVisionChecks
         finally { session.Stop("cleanup"); }
     }
 
-    // Optional offline integration check. Uses a tiny synthetic Python subprocess
-    // and its sleeping child, never the installed model or a real screen capture.
-    static async Task Pipe()
-    {
-        var folder = Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, "ZhaoyueVision-" + Guid.NewGuid().ToString("N")));
-        string script = Path.Combine(folder.FullName, "vision-worker.py");
-        string pid = Path.Combine(folder.FullName, "test-child.pid");
-        string busy = Path.Combine(folder.FullName, "test-busy");
-        try
-        {
-            await File.WriteAllTextAsync(script, """
-                import base64, json, pathlib, subprocess, sys, time
-                assert sys.argv[1:] == ['--mode', 'vision']
-                for line in sys.stdin:
-                    msg = json.loads(line)
-                    if msg.get('op') == 'load':
-                        assert set(msg) == {'id', 'op'} and msg['id'] == 1
-                        child = subprocess.Popen([sys.executable, '-c', 'import sys; sys.stdin.readline()'],
-                            creationflags=subprocess.CREATE_NO_WINDOW, stdin=subprocess.PIPE)
-                        print(json.dumps({'id':msg['id'], 'ready':True, 'pid':child.pid}))
-                        continue
-                    assert set(msg) == {'id', 'image'}
-                    assert base64.b64decode(msg['image']).startswith(bytes([255,216]))
-                    if msg['id'] == 1:
-                        child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(15)'],
-                            creationflags=subprocess.CREATE_NO_WINDOW, stdin=subprocess.DEVNULL)
-                        pathlib.Path('test-child.pid').write_text(str(child.pid))
-                    if msg['id'] == 2 and child.stdin is not None:
-                        child.stdin.close()
-                        child.wait(timeout=3)
-                    if msg['id'] == 3:
-                        pathlib.Path('test-busy').touch()
-                        time.sleep(15)
-                    print(json.dumps({'id':msg['id'], 'event':'menu'}))
-                """);
-            var jpeg = CompanionFrames.EncodeLocal(Frame(160));
-            using (var warm = new LocalVisionWorker(folder.FullName))
-            {
-                Check(!warm.IsAlive, "cold process reported ready");
-                await Task.Run(warm.Load).WaitAsync(At(6));
-                Check(warm.IsAlive, "load handshake did not track the model child");
-                Check(await Task.Run(() => warm.Classify(jpeg)).WaitAsync(At(6)) == "menu" && !warm.IsAlive,
-                    "surviving Python wrapper hid model exit");
-            }
-            using var worker = new LocalVisionWorker(folder.FullName);
-            for (int n = 0; n < 2; n++)
-                Check(await Task.Run(() => worker.Classify(jpeg)).WaitAsync(At(6)) == "menu", "worker protocol");
-            using var child = Process.GetProcessById(int.Parse(await File.ReadAllTextAsync(pid)));
-            Check(!child.HasExited, "test child never started");
-            var reading = Task.Run(() => worker.Classify(jpeg));
-            using var cancel = new CancellationTokenSource(At(5));
-            while (!File.Exists(busy)) await Task.Delay(20, cancel.Token);
-            worker.Dispose();
-            await child.WaitForExitAsync().WaitAsync(At(4));
-            try
-            {
-                await reading.WaitAsync(At(3));
-                throw new Exception("worker survived disposal");
-            }
-            catch (Exception e) when (e is IOException or ObjectDisposedException) { }
-            Console.WriteLine("PASS local vision pipe and job cleanup");
-        }
-        finally
-        {
-            File.Delete(script);
-            File.Delete(pid);
-            File.Delete(busy);
-            folder.Delete();
-        }
-    }
-
     // Explicitly opt in to actual model inference. Render all three scenes into memory.
-    static async Task Live()
+    internal static async Task Live(string root)
     {
-        var directory = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "LocalVision"));
-        using var worker = new LocalVisionWorker(directory);
+        var options = new VisionOptions(true, Path.GetFullPath(root), GpuLayers: 0);
+        using var worker = (MiniCpmWorker)VisionSettings.Factory(options)!();
+        await Task.Run(worker.Load).WaitAsync(At(45));
+        using var process = Process.GetProcessById(worker.ServerId!.Value);
+        Check(worker.IsAlive, "model was not ready");
         int hits = 0;
         foreach (var (title, subtitle, tag) in new[]
         {
@@ -590,6 +509,10 @@ internal static class LocalVisionChecks
             Console.WriteLine($"Local vision live {tag} -> {result} ({watch.ElapsedMilliseconds} ms)");
         }
         Console.WriteLine($"Local vision synthetic UI: {hits}/3");
+        Check(worker.IsAlive && worker.ServerId == process.Id, "model restarted during sharing");
+        worker.Dispose();
+        await process.WaitForExitAsync().WaitAsync(At(5));
         Check(hits > 0, "real worker missed all three synthetic screens");
+        Console.WriteLine("PASS same local CPU worker, synthetic observations, shutdown");
     }
 }

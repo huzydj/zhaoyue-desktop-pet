@@ -8,7 +8,7 @@
 
 旧安装若仍有 data 目录且缺少 private/data，会继续使用旧目录。开发布局中若 native-dist 的同级 private 下存在 zhaoyue.profile，普通版会使用该同级目录。不要把令牌、私人目录或用过的客户端发给别人。
 
-如果正在按网关的 Windows 验收指南测试 WSL2，请跳过下方的新建文件命令。仅在测试客户端的 `native-dist` 中建好空的 `private/data` 目录，由那份指南的脚本首次写入连接文件。
+如果正在按网关的 Windows 验收指南测试 WSL2，请跳过下方的新建文件命令。仅在本轮测试客户端目录（包含 `Zhaoyue.exe`）中建好空的 `private/data` 目录，由那份指南的脚本首次写入连接文件。
 
 常规配置时，从托盘退出普通版桌宠。在 `Zhaoyue.exe` 旁的 `private/data` 目录创建 `connection.json`，保存为 UTF-8。按 [README](../README.md) 发布后，可从仓库根目录执行以下命令打开文件。
 
@@ -97,3 +97,24 @@ Test-NetConnection -ComputerName 127.0.0.1 -Port 17743 -InformationLevel Quiet
 3. 仍是模拟回复时，核对运行的是哪份可执行文件、是否带试用参数、文件名是否多了 `.txt`、`mode` 是否全小写。提示令牌错误时，复核实例、Windows 用户和令牌轮换情况。连不上时先查网关和本机端口，远程模式另查 SSH 主机密钥、身份和转发权限。
 
 更换实例或账号前先处理完待发消息。两种完整版连接共用 `private/data/native-outbox.json`，重新启动会继续处理队列。需要暂时退回 Lite 或离线时，退出桌宠，将 `connection.json` 移至当前用户的安全目录后重新启动。如果此前启用了 Lite，客户端会恢复使用它。要完全离线，请在 Lite 设置中关闭并重启。
+
+## 本地观察
+
+本节适用于从当前源码构建的 Windows 客户端。网关使用原有共享协议。先在 Soul 中设置共享模型和截图授权，客户端无需安装 Python。
+
+- 在同一普通版数据目录切换模式时，组件目录、运行设备、最短采样间隔和本地识别长边共用。启用开关、隐私策略和发图权限按模式区分。识别长边只控制本地推理分辨率。
+- 首次使用时读取旧 Lite 设置，保存到数据目录下的 `local-vision.json`，保留旧文件。旧版 Soul 的观察开关不会自动启用新引擎。请在 Soul 模式打开「更多 → 本地观察」，确认目录并启用。隔离试用版有自己的数据目录。
+- 搬家后如原路径失效，可重新选择含 `runtime/cpu` 或 `runtime/cuda` 及 `models/MiniCPM-V` 的组件根目录。桌宠会运行其中的 `llama-server.exe`。请只选可信来源，缺少组件时可在设置中下载。
+- 「测试加载」不读取屏幕。结束共享后再测试。共享中修改设置会释放旧模型、清空当前画面和实时线索，并中断带图提问。之前的文字仍可用于本次共享的可选小结。若观察加载失败，可继续手动提问。
+- 本地识别耗时达到 8 秒时，只把通过检查的描述按采样时间记入文字记录，不用这次结果触发表情或自动发图。可尝试降低识别长边。
+
+运行 README 中的构建命令后，可用下列命令检查。最后两项需另备已安装的 CPU 组件，只看合成画面。
+
+```powershell
+$check = '.\Tests\bin\Release\net10.0-windows10.0.19041.0\Zhaoyue.Checks.exe'
+& $check --local-vision
+& $check --session
+$components = Read-Host '输入可信组件根目录的完整路径'
+& $check --local-vision-model $components
+& $check --vision-switch-live $components
+```

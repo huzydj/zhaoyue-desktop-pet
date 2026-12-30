@@ -24,7 +24,8 @@ internal interface ILocalVisionWorker : IDisposable
 }
 
 // Owned by a single screen-sharing grant. All scheduling decisions stay on its dispatcher.
-internal sealed class LocalVision(Func<ILocalVisionWorker> create, TimeSpan? timeout = null)
+internal sealed class LocalVision(Func<ILocalVisionWorker> create, TimeSpan? timeout = null,
+    TimeSpan? reactionWindow = null)
 {
     static readonly TimeSpan NormalInterval = TimeSpan.FromSeconds(2.5);
     static readonly TimeSpan BattleInterval = TimeSpan.FromMilliseconds(900);
@@ -40,6 +41,7 @@ internal sealed class LocalVision(Func<ILocalVisionWorker> create, TimeSpan? tim
     internal bool Observing => Loaded && (pending != null || scene != null);
     internal bool Retrying => Failed && retryAt != TimeSpan.MaxValue;
     bool ignorePending;
+    internal bool TextOnly { get; private set; }
     int sentVersion;
     TimeSpan nextSample;
     TimeSpan lastSample;
@@ -86,7 +88,7 @@ internal sealed class LocalVision(Func<ILocalVisionWorker> create, TimeSpan? tim
         request?.Cancel();
         worker?.Dispose();
         worker = null;
-        Loading = false;
+        Loading = TextOnly = false;
         sentVersion = 0;
         nextSample = lastSample = TimeSpan.Zero;
         battleUntil = rewardUntil = TimeSpan.Zero;
@@ -95,7 +97,7 @@ internal sealed class LocalVision(Func<ILocalVisionWorker> create, TimeSpan? tim
         changed = false;
     }
 
-    // Starting a grant loads weights only. No pixels are sent over the pipe until
+    // Starting a grant loads weights only. No pixels are sent for inference until
     // the normal foreground, privacy and input checks allow a fresh sample.
     internal async Task EnsureLoaded(TimeSpan now)
     {
@@ -154,12 +156,23 @@ internal sealed class LocalVision(Func<ILocalVisionWorker> create, TimeSpan? tim
 
     internal void AstraSent() => changed = false;
 
-    // Let the pipe finish without a model reload. A late result cannot change
+    // Let inference finish without a model reload. A late result cannot change
     // the current scene or nominate a frame after a manual interruption.
     internal void Interrupt()
     {
         ignorePending = true;
         journal.CancelTrigger();
+    }
+
+    internal void FrameLost()
+    {
+        Interrupt();
+        // CompanionFrames.Clear() restarts the version counter. The first
+        // static frame after signal loss can reuse the previous version.
+        sentVersion = 0;
+        scene = null;
+        battleUntil = rewardUntil = TimeSpan.Zero;
+        changed = settled = TextOnly = false;
     }
 
     internal async Task<string?> Sample(TimeSpan now, int version, BitmapSource frame) =>
@@ -181,7 +194,7 @@ internal sealed class LocalVision(Func<ILocalVisionWorker> create, TimeSpan? tim
             var active = worker ??= create();
             nextSample = now + (active.IntervalMs > 0 ? TimeSpan.FromMilliseconds(active.IntervalMs) : NormalInterval);
             // Every capture implementation freezes its bitmap. Keep JPEG encoding and
-            // pipe I/O off the UI thread, including when a child stops reading stdin.
+            // inference off the UI thread.
             var token = request.Token;
             var (result, jpeg) = await Task.Run(() =>
             {
@@ -205,13 +218,19 @@ internal sealed class LocalVision(Func<ILocalVisionWorker> create, TimeSpan? tim
                 sentVersion = 0;
                 return default;
             }
-            if (Stopwatch.GetElapsedTime(started) >= TimeSpan.FromSeconds(8))
+            PrivacyStatus = null;
+            TextOnly = Stopwatch.GetElapsedTime(started) >= (reactionWindow ?? TimeSpan.FromSeconds(8));
+            if (TextOnly)
             {
-                // The cold-start result may belong to a scene that has already ended.
-                sentVersion = 0;
+                // A slow CPU can still produce useful history. Keep the capture
+                // timestamp, never a stale reaction, automatic upload or photo.
+                scene = null;
+                changed = settled = false;
+                battleUntil = rewardUntil = TimeSpan.Zero;
+                journal.CancelTrigger();
+                journal.Record(now, result, jpeg, frame, null, version, textOnly: true);
                 return default;
             }
-            PrivacyStatus = null;
             lastSample = now;
             var reaction = React(now, result.Event);
             journal.Record(now, result, jpeg, frame, reaction.EventKind, version);

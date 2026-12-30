@@ -11,7 +11,7 @@ using System.Windows.Threading;
 
 namespace Zhaoyue;
 
-// Explicit GPU integration check. No real screen, user data or bridge calls.
+// Explicit component integration check. No real screen, user data or bridge calls.
 internal static class VisionSwitchChecks
 {
     sealed class Source : IWindowCapture
@@ -23,9 +23,11 @@ internal static class VisionSwitchChecks
         public void Dispose() { }
     }
 
-    sealed class Probe : ILocalVisionWorker
+    sealed class Probe(VisionOptions options) : ILocalVisionWorker
     {
-        readonly LocalVisionWorker worker = new(Path.GetFullPath("LocalVision"));
+        readonly MiniCpmWorker worker = new(options);
+        public int LongEdge => worker.LongEdge;
+        public int IntervalMs => worker.IntervalMs;
         internal int? Pid => worker.ServerId;
         internal readonly TaskCompletionSource Observed = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public void Load() => worker.Load();
@@ -59,7 +61,7 @@ internal static class VisionSwitchChecks
         return bmp;
     }
 
-    internal static async Task Run()
+    internal static async Task Run(string root)
     {
         if (CompanionTelemetry.IsSensitiveTitle("每日登录奖励") ||
             !CompanionTelemetry.IsSensitiveTitle("Bitwarden - 个人密码库"))
@@ -78,7 +80,8 @@ internal static class VisionSwitchChecks
             last = session.LocalVisionStatus;
             Console.WriteLine($"{clock.ElapsedMilliseconds} ms  {last}  engine={active?.Pid}");
         };
-        session.SetLocalVision(() => active = new Probe());
+        var options = new VisionOptions(true, Path.GetFullPath(root), GpuLayers: 0);
+        session.SetLocalVision(() => active = new Probe(options));
         if (active != null) throw new Exception("Allocated without a grant");
         async Task<Process> Loaded()
         {
@@ -102,7 +105,7 @@ internal static class VisionSwitchChecks
             if (active.Observed.Task.IsCompleted || first.HasExited) throw new Exception("Background activity");
             foreground = true;
             await active.Observed.Task.WaitAsync(TimeSpan.FromSeconds(35));
-            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(18));
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(45));
             while (session.LocalVisionStatus != "隐私保护中") await Task.Delay(50, deadline.Token);
             if (session.PrivacyPaused || !session.CanShareNow || !await session.Ask("模拟手动提问") ||
                 api.MockQuestions != 1 || api.MockObservations != 0)

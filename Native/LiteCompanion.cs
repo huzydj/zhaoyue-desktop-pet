@@ -109,7 +109,7 @@ internal sealed partial class LiteChatHandler
             string scene = cfg.ShareObservations && jpeg != null ? observations ?? "" : "";
             string historyText = string.Join("\n", g.Dialogue.TakeLast(Math.Min(8, cfg.MaxHistoryTurns * 2)));
             int limit = Math.Clamp(cfg.ContextTokens / 8, 128, 2000);
-            input = $"陪伴目标：{g.Goal}\n本次对话：{Clip(historyText,limit)}\n本机观察：{Clip(scene,limit)}\n用户提问：{text}";
+            input = $"陪伴目标：{g.Goal}\n本次对话：{Clip(historyText,limit)}\n本机观察：{ObservationJournal.Fit(scene, limit)}\n用户提问：{text}";
             nextCue = Environment.TickCount64 + cfg.CooldownSeconds * 1000L;
         }
         string answer = await Complete(cfg, prompt, input, cfg.SendImages ? jpeg : null, token);
@@ -129,7 +129,7 @@ internal sealed partial class LiteChatHandler
             var g = Require(id);
             if (!config.ShareObservations || string.IsNullOrWhiteSpace(scene) || g.LastScene == scene) return null;
         }
-        string? note = await Cue("游戏或桌面出现变化，以下是可能有误的观察记录：\n" + Clip(scene, 1500), token, id);
+        string? note = await Cue("游戏或桌面出现变化，以下是可能有误的观察记录：\n" + ObservationJournal.Fit(scene, 1500), token, id);
         lock (gate)
         {
             token.ThrowIfCancellationRequested();
