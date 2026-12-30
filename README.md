@@ -44,7 +44,15 @@ Windows 10 / 11 x64 桌宠，内置月牙猫的日常、键鼠和手柄三套动
 
 要和 Web、QQ、B 站及房间语音共用对话，先在 Soul 的 Web 界面绑定主会话，再按[连接指南](docs/CONNECTION.md)配置 `private/data/connection.json`。
 
-> **皮肤可以混搭，密钥和令牌不能混用。** [ChatGPT SIWC](https://openai.com/policies/sign-in-with-chatgpt-terms/) 和 [Antigravity ACP](https://antigravity.google/terms/) 都在 [Soul 网关](https://github.com/huzydj/zhaoyue-soul#chatgpt-siwc-与-antigravity-acp)配置，严格限账号本人自用。请勿把登录令牌填进 Lite 的 API 密钥栏，也不要把网关连接令牌发给别人。
+> **有一个很容易被省略的前提。**
+>
+> “我在自己的电脑上，跟自己的桌宠聊了两句，它就能用我的订阅。”可以，前提是你已在 [Soul 网关](https://github.com/huzydj/zhaoyue-soul#chatgpt-siwc-与-antigravity-acp)完成相应授权，且这次请求符合使用条件。
+>
+> “那我把配置好的桌宠打包发给朋友，他也聊两句呢？”
+>
+> 先别打包。你可能连同自己的网关令牌一起发过去了。**桌宠换了一台电脑，订阅可没换一个主人。**
+
+[ChatGPT SIWC](https://openai.com/policies/sign-in-with-chatgpt-terms/) 和 [Antigravity ACP](https://antigravity.google/terms/) 均严格限账号本人自用。请分享干净的发布包，让对方自行配置和授权。不要分享 `private` 目录，也不要把登录令牌填进 Lite 的 API 密钥栏。
 
 昭玥桌宠由社区独立维护。OpenAI 和 Google 提供接入文档，不代表它们为本项目背书。
 
