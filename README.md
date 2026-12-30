@@ -1,5 +1,7 @@
 # 昭玥桌宠
 
+An offline-first Windows desktop pet that reacts to your keyboard, mouse, and controller. Supports VPet and Bongo Cat skins, with optional AI chat.
+
 **简体中文** · [English](README.en.md)
 
 > 一点前情提要：为了把隔壁 zhaoyue-soul 里的私设彻底请到桌面上，顺手搓了这个桌宠。当然不接 Soul 也行，自带的轻量 Lite 模式足够了。同样全是 AI 在当牛马写代码，能跑就行，大伙请见谅。
