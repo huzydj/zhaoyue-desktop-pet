@@ -1,0 +1,31 @@
+# Build outputs
+bin/
+obj/
+native-dist/
+Lite-win-x64/
+talk-dist/
+companion-preview/
+
+# Local runtime state & credentials (never commit)
+private/
+data/
+studio-data/
+connection.json
+lite-config.json
+lite-store.json
+lite-preview-data/
+lite-memory.sqlite3*
+lite-vision.json
+lite-components/
+native-settings.json
+native-position.json
+native-skins.json
+native-agents.json
+native-*outbox*.json
+
+# IDE / OS
+.vs/
+*.user
+*.suo
+Thumbs.db
+.DS_Store

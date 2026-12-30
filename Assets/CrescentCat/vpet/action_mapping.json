@@ -1,0 +1,27 @@
+{
+  "pack_name": "CrescentCat (月牙猫)",
+  "vpet_loader_target": "Native/VPetPack.cs (zhaoyue-desktop-pet)",
+  "canvas": [
+    384,
+    512
+  ],
+  "actions": {
+    "idle": "Default/Nomal/1",
+    "talk": "Say/Self",
+    "thinking": "Think",
+    "sleep": "Sleep/{A,B,C}",
+    "lift": "Raise/Raised_Static/{A,B,C}",
+    "land": "Raise/Raised_Static/C (fallback Land/)",
+    "nuzzle": "Touch_Head",
+    "happy": "Happy",
+    "shy": "Shy",
+    "grumpy": "Grumpy",
+    "stretch": "Stretch (takes priority over IDEL/yawning per VPetPack.cs)",
+    "yawning": "IDEL/yawning",
+    "peek": "Peek",
+    "curious": "Curious",
+    "ears": "Ears",
+    "bye": "Bye"
+  },
+  "notes": "No direct VPet trigger for listening/retry; those live in runtime/sprite/pet.sprite.json."
+}

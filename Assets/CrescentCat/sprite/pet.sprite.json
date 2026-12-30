@@ -1,0 +1,123 @@
+{
+  "schema": "crescentcat-sprite-v1",
+  "name": "CrescentCat (月牙猫)",
+  "version": "2.0.0-gemini",
+  "license": "MIT",
+  "client_integration_status": "desktop_png_v1",
+  "notes": "Local PNG dialogue pack. Shared canvas and anchor across all phases and expressions.",
+  "canvas": {
+    "width": 768,
+    "height": 1024,
+    "anchor": [
+      384,
+      960
+    ]
+  },
+  "closeup_viewport": {
+    "x": 30,
+    "y": 80,
+    "width": 640,
+    "height": 640,
+    "notes": "Verified ear tips and chin stay cleanly inside square portrait crop."
+  },
+  "budget_audit": {
+    "unique_images": 41,
+    "max_unique_allowed_768x1024": 81,
+    "total_pixels": 32243712,
+    "max_pixels_allowed": 64000000,
+    "max_single_png_bytes": 601794,
+    "max_single_png_allowed_bytes": 16777216
+  },
+  "base_states": {
+    "idle": "idle.png",
+    "talk": "talk.png",
+    "blink": "blink.png",
+    "talk-blink": "talk-blink.png",
+    "listening": "listening.png",
+    "thinking": "thinking.png",
+    "retry": "retry.png"
+  },
+  "emotions": {
+    "happy": {
+      "idle": "emo_happy_idle.png",
+      "listening": "emo_happy_idle.png",
+      "thinking": "emo_happy_idle.png",
+      "speaking": "emo_happy_talk.png",
+      "retry": "emo_happy_idle.png",
+      "blink": "emo_happy_blink.png",
+      "talk_blink": "emo_happy_talk.png"
+    },
+    "playful": {
+      "idle": "emo_playful_idle.png",
+      "listening": "emo_playful_idle.png",
+      "thinking": "emo_playful_idle.png",
+      "speaking": "emo_playful_talk.png",
+      "retry": "emo_playful_idle.png",
+      "blink": "emo_playful_blink.png",
+      "talk_blink": "emo_playful_talk_blink.png"
+    },
+    "warm": {
+      "idle": "emo_warm_idle.png",
+      "listening": "emo_warm_idle.png",
+      "thinking": "thinking.png",
+      "speaking": "emo_warm_talk.png",
+      "retry": "emo_warm_idle.png",
+      "blink": "emo_warm_blink.png",
+      "talk_blink": "emo_warm_talk_blink.png"
+    },
+    "shy": {
+      "idle": "emo_shy_idle.png",
+      "listening": "emo_shy_idle.png",
+      "thinking": "emo_shy_idle.png",
+      "speaking": "emo_shy_talk.png",
+      "retry": "retry.png",
+      "blink": "emo_shy_blink.png",
+      "talk_blink": "emo_shy_talk_blink.png"
+    },
+    "surprised": {
+      "idle": "emo_surprised_idle.png",
+      "listening": "emo_surprised_idle.png",
+      "thinking": "emo_surprised_idle.png",
+      "speaking": "emo_surprised_talk.png",
+      "retry": "emo_surprised_idle.png",
+      "blink": "emo_surprised_blink.png",
+      "talk_blink": "emo_surprised_talk_blink.png"
+    },
+    "sad": {
+      "idle": "emo_sad_idle.png",
+      "listening": "emo_sad_idle.png",
+      "thinking": "emo_sad_idle.png",
+      "speaking": "emo_sad_talk.png",
+      "retry": "retry.png",
+      "blink": "emo_sad_blink.png",
+      "talk_blink": "emo_sad_talk_blink.png"
+    },
+    "angry": {
+      "idle": "emo_angry_idle.png",
+      "listening": "emo_angry_idle.png",
+      "thinking": "emo_angry_idle.png",
+      "speaking": "emo_angry_talk.png",
+      "retry": "emo_angry_idle.png",
+      "blink": "emo_angry_blink.png",
+      "talk_blink": "emo_angry_talk_blink.png"
+    },
+    "sleepy": {
+      "idle": "emo_sleepy_idle.png",
+      "listening": "emo_sleepy_idle.png",
+      "thinking": "emo_sleepy_idle.png",
+      "speaking": "emo_sleepy_talk.png",
+      "retry": "emo_sleepy_idle.png",
+      "blink": "emo_sleepy_blink.png",
+      "talk_blink": "emo_sleepy_talk.png"
+    },
+    "focused": {
+      "idle": "emo_focused_idle.png",
+      "listening": "emo_focused_idle.png",
+      "thinking": "thinking.png",
+      "speaking": "emo_focused_talk.png",
+      "retry": "emo_focused_idle.png",
+      "blink": "emo_focused_blink.png",
+      "talk_blink": "emo_focused_talk_blink.png"
+    }
+  }
+}

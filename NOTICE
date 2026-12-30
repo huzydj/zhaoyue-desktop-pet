@@ -1,0 +1,19 @@
+Zhaoyue Desktop Pet
+
+See LICENSE for the MIT terms covering this project and the included Crescent Cat.
+See Assets/CrescentCat/CREDITS_AND_LICENSE.md for artwork attribution.
+Native/Avatar/performance.js shares code with zhaoyue-soul and dsh-fish-soul.
+Their copyright notices are retained in LICENSE.
+
+The self-contained Windows x64 package includes .NET, Windows Desktop,
+ASP.NET Core and the WebView2 SDK. Their upstream notices are under licenses/.
+Offline speech uses sherpa-onnx, a Chinese streaming Zipformer CTC model and
+ONNX Runtime. See tools/VoiceLicenses/SOURCES.md in source or
+voice/VoiceLicenses/SOURCES.md at runtime for source references and terms.
+
+External skins, Live2D Cubism Core and optional vision weights are not bundled.
+
+The portable package includes Microsoft.Windows.SDK.NET.dll and WinRT.Runtime.dll
+from Microsoft.Windows.SDK.NET.Ref 10.0.19041.57.
+© Microsoft Corporation. All rights reserved.
+The upstream NuGet package refers to https://aka.ms/WinSDKLicenseURL for terms.

@@ -1,0 +1,22 @@
+{
+  "format": "bongo-mver-v1",
+  "mode": "gamepad",
+  "name": "CrescentCat / Arcade",
+  "blink": true,
+  "left": [
+    4,
+    6,
+    10,
+    11,
+    12,
+    13
+  ],
+  "right": [
+    5,
+    7,
+    0,
+    1,
+    2,
+    3
+  ]
+}
