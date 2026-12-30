@@ -44,7 +44,15 @@ On the **Character** (角色) tab, you can import TXT or JSON character cards. O
 
 To share one conversation across the desktop pet, the web app, QQ, Bilibili, and room voice, first select **Bind main conversation** (绑定主会话) in Soul’s web app. Then follow the [connection guide](docs/CONNECTION.md) to configure `private/data/connection.json`.
 
-> **Skins are interchangeable. Sign-in tokens and API keys aren’t.** Configure [ChatGPT SIWC](https://openai.com/policies/sign-in-with-chatgpt-terms/) and [Antigravity ACP](https://antigravity.google/terms/) on the [Soul gateway](https://github.com/huzydj/zhaoyue-soul/blob/main/README.en.md#chatgpt-siwc-and-antigravity-acp). Both are strictly for the account holder’s own use. Never paste sign-in tokens into Lite’s API key field or share your gateway connection token.
+> **There’s an important condition tucked into “it works on my desktop.”**
+>
+> “Can I chat with my pet and use my subscription?” Yes, if you’ve authorized the integration on the [Soul gateway](https://github.com/huzydj/zhaoyue-soul/blob/main/README.en.md#chatgpt-siwc-and-antigravity-acp) and the request qualifies.
+>
+> “What if I zip up my configured copy and send it to a friend?”
+>
+> Hold off on that zip file. You may be sending your gateway token along with it. **The pet can move to a different computer. Your subscription still belongs to you.**
+
+[ChatGPT SIWC](https://openai.com/policies/sign-in-with-chatgpt-terms/) and [Antigravity ACP](https://antigravity.google/terms/) are strictly for the account holder’s own use. Share a clean release so your friend can configure and authorize their own setup. Keep your `private` folder private, and never paste sign-in tokens into Lite’s API key field.
 
 The community maintains Zhaoyue Desktop Pet independently. The availability of integration guides from OpenAI and Google does not imply their endorsement of this project.
 
