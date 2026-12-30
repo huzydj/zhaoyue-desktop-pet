@@ -1,5 +1,7 @@
 # 昭玥桌宠
 
+**简体中文** · [English](README.en.md)
+
 > 一点前情提要：为了把隔壁 zhaoyue-soul 里的私设彻底请到桌面上，顺手搓了这个桌宠。当然不接 Soul 也行，自带的轻量 Lite 模式足够了。同样全是 AI 在当牛马写代码，能跑就行，大伙请见谅。
 
 Windows 10 / 11 x64 桌宠，内置月牙猫的日常、键鼠和手柄三套动作。支持导入 VPet、Bongo Cat 和自制 PNG 皮肤。
@@ -41,6 +43,8 @@ Windows 10 / 11 x64 桌宠，内置月牙猫的日常、键鼠和手柄三套动
 ### 连接 zhaoyue-soul
 
 要和 Web、QQ、B 站及房间语音共用对话，先在 Soul 的 Web 界面绑定主会话，再按[连接指南](docs/CONNECTION.md)配置 `private/data/connection.json`。
+
+[ChatGPT SIWC](https://openai.com/policies/sign-in-with-chatgpt-terms/) 和 [Antigravity ACP](https://antigravity.google/terms/) 在 Soul 网关配置，严格限账号本人自用。请勿将登录令牌填入 Lite 的 API 密钥栏。
 
 切换前等消息发完，退出后再修改配置。启动时优先使用 Soul 连接文件。Lite 的聊天记录和记忆目前不会自动导入 Soul。
 
