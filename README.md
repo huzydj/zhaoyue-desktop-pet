@@ -44,7 +44,9 @@ Windows 10 / 11 x64 桌宠，内置月牙猫的日常、键鼠和手柄三套动
 
 要和 Web、QQ、B 站及房间语音共用对话，先在 Soul 的 Web 界面绑定主会话，再按[连接指南](docs/CONNECTION.md)配置 `private/data/connection.json`。
 
-[ChatGPT SIWC](https://openai.com/policies/sign-in-with-chatgpt-terms/) 和 [Antigravity ACP](https://antigravity.google/terms/) 在 Soul 网关配置，严格限账号本人自用。请勿将登录令牌填入 Lite 的 API 密钥栏。
+> **皮肤可以混搭，密钥和令牌不能混用。** [ChatGPT SIWC](https://openai.com/policies/sign-in-with-chatgpt-terms/) 和 [Antigravity ACP](https://antigravity.google/terms/) 都在 [Soul 网关](https://github.com/huzydj/zhaoyue-soul#chatgpt-siwc-与-antigravity-acp)配置，严格限账号本人自用。请勿把登录令牌填进 Lite 的 API 密钥栏，也不要把网关连接令牌发给别人。
+
+昭玥桌宠由社区独立维护。OpenAI 和 Google 提供接入文档，不代表它们为本项目背书。
 
 切换前等消息发完，退出后再修改配置。启动时优先使用 Soul 连接文件。Lite 的聊天记录和记忆目前不会自动导入 Soul。
 
